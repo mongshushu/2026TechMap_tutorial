@@ -1,3 +1,14 @@
+/* Korean tutorial overview: keep the completed app screenshot at phone size. */
+.tutorials-overview .hero > .asset {
+  width: 100%;
+  max-width: 240px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.tutorials-overview .hero > .asset img {
+  max-width: 100%;
+  height: auto;
+}
 /*!
  * This source file is part of the Swift.org open source project
  *
