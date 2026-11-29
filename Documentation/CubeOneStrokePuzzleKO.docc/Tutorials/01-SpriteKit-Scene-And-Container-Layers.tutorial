@@ -1,8 +1,8 @@
 @Tutorial(time: 11) {
     @Intro(title: "01. SpriteKit scene을 올리고 첫 node 만들기") {
-        이번 장에서는 SwiftUI 화면 안에 SpriteKit 무대를 올리고, 그 안에 첫 node인 `Hello SpriteKit` label을 표시합니다.
+        이번 장에서는 SwiftUI 화면 안에 `SKScene`을 표시하고, 첫 번째 node인 `SKLabelNode`를 사용해 `Hello SpriteKit`이라는 텍스트를 표시합니다.
 
-        아직 퍼즐 규칙이나 터치 처리는 만들지 않습니다. 먼저 Xcode에서 기본 SwiftUI 앱을 만들고, 우리가 직접 `GameScene.swift`를 추가합니다. 그 다음 Preview에서 SpriteKit scene을 확인하고, 마지막으로 `ContentView`에 연결합니다.
+        Xcode에서 기본 SwiftUI 앱을 만들고 `GameScene.swift` 파일을 추가합니다. Preview에서 SpriteKit scene을 확인한 뒤, `ContentView`에 연결합니다.
     }
 
     @Section(title: "Xcode 프로젝트 만들기") {
