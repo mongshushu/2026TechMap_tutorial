@@ -1,6 +1,8 @@
 @Tutorials(name: "Cube One-Stroke Puzzle KO") {
     @Intro(title: "큐브 한붓그리기 퍼즐") {
-        Swift와 SwiftUI로 앱 화면을 만들고, SpriteKit으로 2D 퍼즐을 구현합니다. GameStore에서 선택 상태와 규칙을 관리한 뒤, SceneKit 큐브에 퍼즐 화면을 적용하고 큐브 표면 터치를 퍼즐 선택으로 연결하는 튜토리얼입니다.
+        Swift와 SwiftUI로 앱 화면을 만들고, SpriteKit으로 2D 퍼즐을 구현합니다. GameStore에서 선택 상태와 규칙을 관리한 뒤, SceneKit 3D 입체 큐브의 한 면에 퍼즐 화면을 적용하고 큐브 표면 터치를 퍼즐 선택으로 연결하는 튜토리얼입니다.
+
+        @Image(source: preview-10-final-xcode.png, alt: "10장까지 완성한 앱에서 큐브 표면의 네 칸을 연결하고 한붓그리기 성공 문장이 표시된 실제 실행 화면.")
     }
 
     @Chapter(name: "SpriteKit 화면과 board 만들기") {
