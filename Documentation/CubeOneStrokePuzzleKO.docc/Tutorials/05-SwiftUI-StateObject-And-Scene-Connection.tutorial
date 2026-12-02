@@ -1,38 +1,50 @@
-@Tutorial(time: 9) {
+@Tutorial(time: 9, projectFiles: "PuzzleSupport.zip") {
     @Intro(title: "05. GameStore로 선택 상태 저장하기") {
         이번 장에서는 게임이 기억해야 할 값을 `GameStore`로 분리합니다.
 
         앞 장에서는 터치한 tile 이름을 console에 출력했습니다. 이제 그 이름을 현재 tile, 방문한 tile, 지나온 순서로 저장합니다.
     }
 
-    @Section(title: "GameStore 만들기") {
+    @Section(title: "GameStore 파일 준비하기") {
         @ContentAndMedia {
-            `GameStore`는 화면을 그리는 파일이 아니라, 게임 진행 상태를 기억하는 파일입니다.
+            게임의 선택 상태를 저장하는 `GameStore.swift`를 제공합니다. 화면은 4장과 동일합니다.
         }
 
         @Steps {
             @Step {
-                새 Swift 파일을 만들고 이름을 `GameStore.swift`로 정합니다. 그 안에 `GameStore` class를 만듭니다.
+                이 페이지 상단의 Project files에서 `PuzzleSupport.zip`을 다운로드하고 Finder에서 압축을 풉니다. `05` 폴더에는 선택 상태를 저장하는 파일, `06` 폴더에는 2×2 board를 만드는 파일, `07` 폴더에는 게임 규칙 파일이 들어 있습니다.
 
-                Note: `GameStore`는 SpriteKit node를 만들지 않습니다. 이 파일은 화면에 무엇을 그릴지가 아니라, 사용자가 어떤 tile을 선택했는지 기억하는 역할부터 맡습니다. `final class`는 이 저장소를 상속해 확장하지 않고 이 class 자체로 사용한다는 뜻입니다.
+                이번 장에서는 `05` 폴더 안의 `GameStore.swift`만 Xcode로 드래그합니다.
 
-                @Code(name: "GameStore.swift", file: "05-GameStore-Empty.swift")
+                @Image(source: 05-puzzle-support-folders.png, alt: "Finder에서 압축을 푼 05, 06, 07 폴더 및 각 Swift 파일을 확인한 화면.")
             }
 
             @Step {
-                `GameStore` class 안에 처음 상태를 저장할 property 세 개를 추가합니다.
+                4장까지 작업한 Xcode 프로젝트를 엽니다. 왼쪽 Project Navigator에서 `ContentView.swift`와 `GameScene.swift`가 들어 있는 앱 소스 폴더를 찾습니다. Finder의 `GameStore.swift`를 그 폴더로 드래그합니다.
 
-                Note: `currentTileID`는 지금 선택된 tile 하나를 저장합니다. `visitedTileIDs`는 이미 방문한 tile들을 빠르게 확인하기 위해 `Set`으로 저장합니다. `pathTileIDs`는 첫 번째로 지나간 tile, 두 번째로 지나간 tile처럼 선택 순서를 그대로 기록하기 위해 `Array`로 저장합니다.
-
-                @Code(name: "GameStore.swift", file: "05-GameStore-InitialState.swift", previousFile: "05-GameStore-Empty.swift")
+                @Image(source: 05-project-navigator-before.png, alt: "Xcode Project Navigator에서 ContentView와 GameScene이 들어 있는 앱 소스 폴더.")
             }
 
             @Step {
-                `pathTileIDs` 아래에 `selectTile(id:)`를 추가합니다. 이 메서드는 새 tile id를 받아 방문 목록, 현재 tile, 지나온 순서를 함께 바꿉니다.
+                파일 추가 설정 창의 `Action`에서 `Copy files to destination`을 선택합니다. 이렇게 하면 다운로드 폴더의 파일이 프로젝트 폴더 안으로 복사됩니다.
 
-                Note: `private let gameStore`는 `gameStore`를 `GameScene` 안에서만 쓸 수 있게 합니다. 반면 `private(set) var currentTileID`는 class 밖에서 값을 읽을 수는 있지만, 직접 바꿀 수는 없게 합니다. 그래서 `GameScene`은 상태 값을 마음대로 고치지 않고, `selectTile(id:)`를 통해서만 선택 상태를 바꿉니다.
+                `Targets`에서 1장에서 만든 앱 이름에 해당하는 항목이 체크되어 있는지 확인한 뒤 `Finish`를 누릅니다. 앱 target에 포함되어야 Swift 파일이 앱과 함께 빌드됩니다.
 
-                @Code(name: "GameStore.swift", file: "05-GameStoreState.swift", previousFile: "05-GameStore-InitialState.swift")
+                @Image(source: 05-add-file-options.png, alt: "Xcode 파일 추가 설정 창에서 Copy files to destination과 CubeOneStrokePlayable target이 선택된 화면.")
+            }
+
+            @Step {
+                왼쪽 Project Navigator에서 `GameStore.swift`가 `GameScene.swift`와 같은 앱 소스 폴더에 들어갔는지 확인합니다.
+
+                Note: 앞 Step에서 앱 target을 체크했다면 별도로 설정할 필요가 없습니다. 파일 추가 설정 창이 생략되었거나 앱 target을 선택하지 않았다면, 파일을 선택하고 `Option + Command + 1`로 File Inspector를 열어 `Target Membership`을 확인할 수 있습니다.
+            }
+
+            @Step {
+                제공된 파일에서 `currentTileID`는 현재 tile, `visitedTileIDs`는 방문 목록, `pathTileIDs`는 선택 순서를 저장합니다. `selectTile(id:)`는 세 값을 함께 갱신합니다. 화면에서 이 함수만 호출하면 상태를 직접 수정할 필요가 없습니다.
+
+                Note: `private(set)`은 외부에서 상태를 읽을 수 있지만 직접 변경할 수는 없게 합니다.
+
+                @Code(name: "GameStore.swift", file: "05-GameStoreState.swift")
             }
         }
     }

@@ -19,7 +19,7 @@
     @Chapter(name: "상태와 2D 규칙 만들기") {
         @Image(source: chapter-foundation.svg, alt: "퍼즐 데이터 규칙을 나타내는 연결된 원.")
 
-        tile 선택 상태를 저장하고, 2x2 board와 2D 이웃 규칙을 만듭니다.
+        제공된 게임 로직과 2x2 board 구성 파일을 기존 프로젝트에 추가하고 적용합니다. tile 선택 상태와 2D 이웃 규칙을 화면에 연결하는 방법을 익힙니다.
 
         @TutorialReference(tutorial: "doc:05-SwiftUI-StateObject-And-Scene-Connection")
         @TutorialReference(tutorial: "doc:06-SwiftUI-Undo-And-Three-By-Three")

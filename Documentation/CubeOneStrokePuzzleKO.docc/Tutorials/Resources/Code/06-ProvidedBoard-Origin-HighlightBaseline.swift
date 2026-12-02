@@ -1,0 +1,68 @@
+import SwiftUI
+import SpriteKit
+
+final class GameScene: SKScene {
+    private let tileLayer = SKNode()
+    private let gameStore = GameStore()
+    private var tileNodesByID: [String: SKShapeNode] = [:]
+
+    override func didMove(to view: SKView) {
+        backgroundColor = .systemGray6
+        addChild(tileLayer)
+        buildTwoByTwoBoard()
+    }
+
+    private func buildTwoByTwoBoard() {
+        let tileSide = size.width / 2
+        let tileSize = CGSize(width: tileSide, height: tileSide)
+        let gap: CGFloat = 0
+
+        for row in 0..<2 {
+            for column in 0..<2 {
+                let tileID = "tile_\(row)_\(column)"
+                let tile = SKShapeNode(rectOf: tileSize, cornerRadius: 0)
+                tile.name = tileID
+                tile.fillColor = .white
+
+                if tileID == "tile_0_0" {
+                    tile.fillColor = .systemBlue
+                }
+                tile.strokeColor = .black
+                tile.lineWidth = 4
+                tile.position = CGPoint(
+                    x: startX + CGFloat(column) * (tileSize.width + gap),
+                    y: startY + CGFloat(row) * (tileSize.height + gap)
+                )
+
+                tileNodesByID[tileID] = tile
+                tileLayer.addChild(tile)
+            }
+        }
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let firstTouch = touches.first else {
+            return
+        }
+
+        let touchLocation = firstTouch.location(in: self)
+        let touchedNodes = nodes(at: touchLocation)
+
+        for touchedNode in touchedNodes {
+            guard let nodeName = touchedNode.name else {
+                continue
+            }
+
+            if nodeName.hasPrefix("tile_") {
+                gameStore.selectTile(id: nodeName)
+                print("Current tile: \(gameStore.currentTileID)")
+                print("Path: \(gameStore.pathTileIDs)")
+                return
+            }
+        }
+    }
+}
+
+#Preview {
+    SpriteView(scene: GameScene(size: CGSize(width: 700, height: 900)))
+}

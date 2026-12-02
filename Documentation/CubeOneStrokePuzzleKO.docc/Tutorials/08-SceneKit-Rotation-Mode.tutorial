@@ -116,7 +116,7 @@
 
                 Note: `didMove(to:)`에만 준비 코드를 두면 `SpriteView`에서 볼 때는 자연스럽게 실행되지만, `GameScene`을 큐브 material로 사용할 때는 같은 시점을 기대하기 어렵습니다. 그래서 퍼즐 화면을 준비하는 코드를 직접 호출할 수 있는 함수로 분리합니다. `hasSetUpPuzzleScene`은 같은 node가 두 번 추가되지 않도록 막는 확인 값입니다.
 
-                @Code(name: "GameScene.swift", file: "08-GameScene-SetUpPuzzleScene.swift", previousFile: "06-SyncFromStore.swift")
+                @Code(name: "GameScene.swift", file: "08-GameScene-SetUpPuzzleScene.swift", previousFile: "07-GameScene-SelectBool.swift")
             }
 
             @Step {

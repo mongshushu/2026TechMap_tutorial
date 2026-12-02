@@ -1,4 +1,4 @@
-@Tutorial(time: 13) {
+@Tutorial(time: 13, projectFiles: "PuzzleSupport.zip") {
     @Intro(title: "06. 2x2 board로 확장하기") {
         두 개의 tile을 2×2 board 네 칸으로 확장합니다. 네 칸 사이에 간격을 두지 않아, 각각의 tile이 떨어진 버튼이 아니라 하나의 연결된 board를 이루도록 만듭니다. 이 한붓그리기 프로젝트에서 이 board 위의 tile을 한 칸씩 이어서 선택하기 위해서는, 먼저 화면에서도 네 칸이 하나의 판처럼 맞닿아 있어야 합니다.
 
@@ -7,80 +7,39 @@
 
     @Section(title: "2x2 board 만들기") {
         @ContentAndMedia {
-            tile 두 개를 직접 만들던 코드를 2x2 네 칸을 만드는 구조로 바꿉니다. 네 칸은 서로 떨어진 버튼이 아니라, 하나의 판을 네 영역으로 나눈 모양이어야 합니다.
+            두 tile 대신 화면 중앙에 네 칸이 맞닿은 board를 표시합니다. 배치 계산과 node 생성 코드는 제공된 파일을 사용합니다.
         }
 
         @Steps {
             @Step {
-                `GameScene.swift`의 `tileLayer` 아래에 `tileNodesByID` property를 추가합니다.
+                5장에서 압축을 푼 파일의 `06` 폴더를 엽니다. 파일이 없다면 이 페이지의 Project files에서 다시 받을 수 있습니다. 제공된 `GameScene.swift`의 전체 코드를 복사하고, Xcode에서 기존 `GameScene.swift`의 전체 코드를 선택해 붙여넣습니다. `GameStore.swift`와 `ContentView.swift`는 유지합니다.
 
-                Note: `tileNodesByID`는 tile 이름으로 실제 `SKShapeNode`를 다시 찾기 위한 보관함입니다. `[String: SKShapeNode]`는 문자열 id를 key로, tile node를 value로 저장하는 Dictionary 형태입니다.
+                Note: 코드를 교체하면 `Hello SpriteKit` 제목이 사라지고, `buildTwoByTwoBoard()`가 화면 중앙에 2×2 board를 만듭니다. 각 tile node는 이름으로 다시 찾을 수 있도록 `tileNodesByID`에 저장합니다.
 
-                @Code(name: "GameScene.swift", file: "06-TileDictionary-Property.swift", previousFile: "05-ConnectTapToStore.swift") {
-                    @Image(source: preview-06-step-01.png, alt: "실제 iPhone Simulator에서 Hello SpriteKit 제목과 파란색 한 칸, 흰색 한 칸의 2칸 board가 보이는 화면.")
+                @Image(source: preview-06-step-07.png, alt: "실제 Simulator에서 제목 없이 2x2 board와 파란색 시작 tile이 보이는 화면.")
+            }
+
+            @Step {
+                제공된 `buildTwoByTwoBoard()`는 scene 가로 길이의 절반을 tile의 한 변으로 사용합니다. 간격은 0이므로 네 칸이 맞닿습니다. 700 × 900 scene이라면 tile은 350 × 350입니다.
+
+                @Code(name: "GameScene.swift", file: "06-ProvidedBoard-Size.swift", previousFile: "06-ProvidedBoard-Size-HighlightBaseline.swift") {
+                    @Image(source: 06-board-size-values.png, alt: "700 x 700 board를 네 개의 350 x 350 tile로 나눈 그림.")
                 }
             }
 
             @Step {
-                `didMove(to:)`의 호출과 메서드 이름을 `buildTwoTileBoard()`에서 `buildTwoByTwoBoard()`로 바꿉니다.
+                board 중앙을 scene 중앙에 맞춘 뒤 왼쪽 아래 tile의 중심을 `startX`, `startY`로 구합니다. `SKShapeNode.position`은 사각형 중심을 기준으로 합니다.
 
-                Note: 이 Step에서는 이름만 먼저 바꿉니다. 아직 메서드 안쪽 코드는 두 tile을 직접 만드는 상태로 둡니다. 메서드 이름을 먼저 맞춰두면, 곧바로 안쪽 구현을 2x2 방식으로 교체하기 쉽습니다.
-
-                @Code(name: "GameScene.swift", file: "06-RenameBoardMethod.swift", previousFile: "06-TileDictionary-Property.swift") {
-                    @Image(source: preview-06-step-02.png, alt: "실제 iPhone Simulator에서 Hello SpriteKit 제목과 파란색 한 칸, 흰색 한 칸의 2칸 board가 보이는 화면.")
+                @Code(name: "GameScene.swift", file: "06-ProvidedBoard-Origin.swift", previousFile: "06-ProvidedBoard-Origin-HighlightBaseline.swift") {
+                    @Image(source: 06-board-layout-start-tile.png, alt: "첫 번째 tile의 중심 좌표와 startX, startY를 보여주는 그림.")
                 }
             }
 
             @Step {
-                `Hello SpriteKit` 제목을 지웁니다. `hudLayer`, `buildTitle()` 호출, `buildTitle()` 메서드를 삭제합니다.
+                column이 증가하면 오른쪽, row가 증가하면 위쪽으로 이동합니다. x는 `startX + column × tile 너비`, y는 `startY + row × tile 높이`로 계산합니다. 각 node는 `tileLayer`에 추가되고, 이름으로 다시 찾을 수 있도록 `tileNodesByID`에 저장됩니다.
 
-                Note: 2x2 board가 이 장의 주인공이 되었으므로, 임시 제목은 이제 화면 구조에서 필요하지 않습니다. 제목을 먼저 지워두면 board를 화면 중앙에 놓았을 때 실제 stage 장면을 더 바로 확인할 수 있습니다. 이 시점의 두 tile도 서로 붙어 있어야 합니다.
-
-                @Code(name: "GameScene.swift", file: "06-RemoveTitle.swift", previousFile: "06-RenameBoardMethod.swift") {
-                    @Image(source: preview-06-step-03.png, alt: "실제 iPhone Simulator에서 제목이 사라지고 파란색 한 칸과 흰색 한 칸의 2칸 board만 보이는 화면.")
-                }
-            }
-
-            @Step {
-                `buildTwoByTwoBoard()` 안쪽에 tile 하나의 크기와 tile 사이의 간격을 정합니다.
-
-                Note: `tileSide`는 scene의 가로 길이를 2로 나눈 값입니다. 2×2 board에서는 tile 두 개가 가로로 들어가므로, 각 tile의 너비를 scene 가로의 절반으로 정합니다. 같은 값을 너비와 높이에 사용해 tile을 정사각형으로 만듭니다. `gap`은 tile 사이의 간격입니다. 네 칸이 떨어진 버튼이 아니라 하나의 연결된 board처럼 보이도록 `0`으로 둡니다. console에는 계산된 `tileSize`와 `gap`이 출력됩니다. Preview scene 크기가 `700 × 900`이라면 tile 하나는 `350 × 350`이고, tile 사이의 간격은 `0`입니다.
-
-                @Code(name: "GameScene.swift", file: "06-BoardSizeValues.swift", previousFile: "06-RemoveTitle.swift") {
-                    @Image(source: 06-board-size-values.png, alt: "700 x 700 크기의 2x2 board를 350 x 350 크기의 네 tile로 나눈 그림.")
-                }
-
-            }
-
-            @Step {
-                반복문에서 첫 번째 tile의 위치로 사용할 중심 좌표를 계산합니다.
-
-                Note: 실제 tile node를 만들기 전에, tile 크기를 이용해 가상의 2×2 board 영역을 계산합니다. `boardWidth`는 tile 두 개를 가로로 놓았을 때의 전체 너비입니다. 이 board가 scene 중앙에 오도록 왼쪽과 아래쪽 경계를 계산한 뒤, `SKShapeNode`의 위치가 사각형 중심을 기준으로 한다는 점을 반영해 tile 절반 크기만큼 안쪽으로 이동합니다. 이렇게 얻은 `startX`와 `startY`가 첫 번째 tile인 `tile_0_0`의 중심 좌표입니다. 이 단계에서는 실제 tile node를 만들지 않고, 반복문이 사용할 시작 위치만 계산합니다.
-
-                @Code(name: "GameScene.swift", file: "06-BoardLayoutValues.swift", previousFile: "06-BoardSizeValues.swift") {
-                    @Image(source: 06-board-layout-start-tile.png, alt: "가상의 2x2 board에서 첫 번째 tile 중심과 startX, startY 위치를 보여주는 그림.")
-                }
-
-            }
-
-            @Step {
-                `startX`와 `startY`를 첫 번째 tile의 위치로 사용하고, `row`와 `column`으로 네 tile의 위치를 계산합니다.
-
-                Note: 바깥 반복문인 `row`는 아래에서 위로 이동할 때 사용하고, 안쪽 반복문인 `column`은 왼쪽에서 오른쪽으로 이동할 때 사용합니다. `column`이 0에서 1로 바뀌면 오른쪽으로 이동하고, `row`가 0에서 1로 바뀌면 위쪽으로 이동합니다. 반복문이 네 가지 조합을 만들기 때문에 `tile_0_0`, `tile_0_1`, `tile_1_0`, `tile_1_1` 네 위치가 계산됩니다. SpriteKit 위치 값은 `CGFloat`로 계산하므로 정수인 `row`, `column`을 `CGFloat(...)`로 바꿔 사용합니다.
-
-                @Code(name: "GameScene.swift", file: "06-BoardAddressLoop.swift", previousFile: "06-BoardLayoutValues.swift") {
-                    @Image(source: 06-board-layout-row-column.png, alt: "row와 column 값이 2x2 board의 tile 위치와 연결되는 구조를 보여주는 그림.")
-                }
-
-            }
-
-            @Step {
-                반복문 안에서 `SKShapeNode`를 만들고, 이름, 색, 테두리, 위치를 설정한 뒤 `tileLayer`에 추가합니다.
-
-                Note: 이제 tile을 하나씩 직접 이름 붙여 만들지 않고, 반복문이 네 번 돌면서 tile node를 하나씩 만듭니다. 그래서 개별 tile에 주던 `name`, `fillColor`, `strokeColor`, `lineWidth`, `position` 설정은 반복문 안의 `tile`에 적용됩니다. 앞 단계에서 위치를 확인하기 위해 넣었던 `print(tileID, position)`은 실제 node가 화면에 나타나는 이 단계에서 삭제합니다.
-
-                @Code(name: "GameScene.swift", file: "06-TwoByTwoBoard.swift", previousFile: "06-BoardAddressLoop.swift") {
-                    @Image(source: preview-06-step-07.png, alt: "실제 iPhone Simulator에서 간격 없이 붙은 2x2 board와 파란색 현재 tile이 보이는 화면.")
+                @Code(name: "GameScene.swift", file: "06-ProvidedBoard-Placement.swift", previousFile: "06-ProvidedBoard-Placement-HighlightBaseline.swift") {
+                    @Image(source: 06-board-layout-row-column.png, alt: "row와 column 값이 tile의 위치와 연결되는 구조를 보여주는 그림.")
                 }
             }
         }

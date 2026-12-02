@@ -81,8 +81,9 @@ final class GameScene: SKScene {
             }
 
             if nodeName.hasPrefix("tile_") {
-                gameStore.selectTile(id: nodeName)
-                syncFromStore()
+                if gameStore.selectTile(id: nodeName) {
+                    syncFromStore()
+                }
                 return
             }
         }
