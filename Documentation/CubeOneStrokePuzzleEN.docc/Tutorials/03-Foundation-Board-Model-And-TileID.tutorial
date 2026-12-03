@@ -1,0 +1,91 @@
+@Tutorial(time: 8) {
+    @Intro(title: "03. Draw two square tiles") {
+        In this chapter, create `tileLayer` and add two square-cornered rectangular tiles to it.
+
+        Focus on creating rectangular SpriteKit nodes and grouping the tiles in a single layer before working with game state or touch handling.
+    }
+
+    @Section(title: "Prepare tileLayer") {
+        @ContentAndMedia {
+            In Chapter 2, `hudLayer` contained the label. In this section, create `tileLayer` to contain tile nodes and add it to the scene.
+        }
+
+        @Steps {
+            @Step {
+                In the `GameScene` class in `GameScene.swift`, add the `tileLayer` property below `hudLayer`.
+
+                Note: Neither `hudLayer` nor `tileLayer` is a visible shape. Both are containers for nodes. Separate the layers so `hudLayer` holds HUD elements such as the title, and `tileLayer` holds puzzle tiles.
+
+                @Code(name: "GameScene.swift", file: "03-TileLayer-Property.swift", previousFile: "02-HUDLayer-MoveLabel.swift")
+            }
+
+            @Step {
+                Inside `didMove(to:)` in `GameScene.swift`, add `addChild(tileLayer)` below `addChild(hudLayer)`.
+
+                Note: Declaring `tileLayer` as a property prepares a named node. It is not yet part of the scene, so tiles inside it cannot appear in the scene hierarchy. Call `addChild(tileLayer)` to make `tileLayer` a child of `GameScene`.
+
+                @Code(name: "GameScene.swift", file: "03-TileLayer-AddToScene.swift", previousFile: "03-TileLayer-Property.swift")
+            }
+        }
+    }
+
+    @Section(title: "Create a tile board below the title") {
+        @ContentAndMedia {
+            Move the title upward and create a small board of two rectangular tiles with square corners below it.
+        }
+
+        @Steps {
+            @Step {
+                Move the code that creates `titleLabel` from `didMove(to:)` in `GameScene.swift` into `buildTitle()`, then call `buildTitle()` from `didMove(to:)`.
+
+                Note: `buildTitle()` is not a new feature. It is a small method that groups the code for creating the title. Keeping all node creation code directly inside `didMove(to:)` would mix the title and tile code, making it harder to read.
+
+                @Code(name: "GameScene.swift", file: "03-BuildTitle-Method.swift", previousFile: "03-TileLayer-AddToScene.swift")
+            }
+
+            @Step {
+                In `buildTitle()`, change the y value of `titleLabel.position` from `size.height / 2` to `size.height - 120` to place the title near the top.
+
+                Note: In Chapter 1, `size.width / 2` and `size.height / 2` positioned the label at the center of the scene. Increasing y moves it upward. Because `buildTitle()` is responsible for creating the title node, it also handles changes to the title's position.
+
+                @Code(name: "GameScene.swift", file: "03-MoveTitle-Up.swift", previousFile: "03-BuildTitle-Method.swift") {
+                    @Image(source: preview-03-title-up.png, alt: "The Hello SpriteKit title moved near the top of the scene in Xcode Preview.")
+                }
+            }
+
+            @Step {
+                In `GameScene.swift`, add `buildTwoTileBoard()` below `buildTitle()` and create one blue `startTile` inside it. In `didMove(to:)`, call `buildTwoTileBoard()` below `buildTitle()`.
+
+                Note: `SKShapeNode(rectOf:cornerRadius:)` is a SpriteKit node that can draw basic shapes such as rectangles. Set `cornerRadius` to `0` so the tile looks like a cell of a board rather than a rounded button. `fillColor` is the interior color, `strokeColor` is the border color, and `lineWidth` is the border thickness.
+
+                @Code(name: "GameScene.swift", file: "03-StartTile.swift", previousFile: "03-MoveTitle-Up.swift") {
+                    @Image(source: preview-03-one-blue-tile.png, alt: "A single blue rectangular tile below the title in Xcode Preview.")
+                }
+            }
+
+            @Step {
+                Inside `buildTwoTileBoard()`, create a white `nextTile` below the code for `startTile`, then add `tileLayer.addChild(nextTile)` at the end.
+
+                Note: Create the second tile in the same way as the first. The differences are its white fill and its x position to the right of `startTile`. If the distance between the tile centers equals the tile width, the two cells meet without a gap.
+
+                @Code(name: "GameScene.swift", file: "03-TwoTiles.swift", previousFile: "03-StartTile.swift") {
+                    @Image(source: preview-03-two-tiles.png, alt: "A blue tile and a white tile touching below the title in Xcode Preview.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            The screen should show the `Hello SpriteKit` label with a blue tile and a white tile side by side below it.
+        }
+
+        @Steps {
+            @Step {
+                In Preview or the running app, check that two square-cornered tiles touch below the title. The code should have the structure `GameScene -> tileLayer -> startTile, nextTile`.
+
+                @Image(source: preview-03-two-tiles.png, alt: "The final Xcode Preview showing the touching blue and white tiles below the Hello SpriteKit title.")
+            }
+        }
+    }
+}

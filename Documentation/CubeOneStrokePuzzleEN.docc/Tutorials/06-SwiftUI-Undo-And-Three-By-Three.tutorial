@@ -1,0 +1,99 @@
+@Tutorial(time: 13, projectFiles: "PuzzleSupport.zip") {
+    @Intro(title: "06. Expand to a 2×2 board") {
+        Expand the two tiles into a four-cell 2×2 board. Remove gaps between the cells so they form one connected board rather than separate buttons. In this one-stroke puzzle, tiles will be selected one cell at a time, so the four cells first need to meet visually as a single board.
+
+        The goal is to check that the tile colors update to match the `GameStore` state when you tap a tile.
+    }
+
+    @Section(title: "Create a 2×2 board") {
+        @ContentAndMedia {
+            Display a board of four touching cells in the center of the screen instead of two tiles. Use the supplied file for the layout calculations and node creation.
+        }
+
+        @Steps {
+            @Step {
+                Open the `06` folder extracted in Chapter 5. If you don't have the files, download them again from Project files on this page. Copy the entire contents of the supplied `GameScene.swift`, select all the existing code in Xcode's `GameScene.swift`, and paste to replace it. Keep `GameStore.swift` and `ContentView.swift` unchanged.
+
+                Note: After replacing the code, the `Hello SpriteKit` title disappears, and `buildTwoByTwoBoard()` creates a 2×2 board in the center of the screen. Each tile node is stored in `tileNodesByID` so it can be found again by name.
+
+                @Image(source: preview-06-step-07.png, alt: "Actual Simulator screen showing a 2×2 board without a title and with a blue starting tile.")
+            }
+
+            @Step {
+                The supplied `buildTwoByTwoBoard()` uses half the scene's width as the side length of each tile. The gap is zero, so the four cells touch. In a 700 × 900 scene, each tile is 350 × 350.
+
+                @Code(name: "GameScene.swift", file: "06-ProvidedBoard-Size.swift", previousFile: "06-ProvidedBoard-Size-HighlightBaseline.swift") {
+                    @Image(source: 06-board-size-values.png, alt: "Diagram of a 700 × 700 board divided into four 350 × 350 tiles.")
+                }
+            }
+
+            @Step {
+                Align the board's center with the scene's center, then calculate the center of the bottom-left tile as `startX` and `startY`. `SKShapeNode.position` is measured from the rectangle's center.
+
+                @Code(name: "GameScene.swift", file: "06-ProvidedBoard-Origin.swift", previousFile: "06-ProvidedBoard-Origin-HighlightBaseline.swift") {
+                    @Image(source: 06-board-layout-start-tile.png, alt: "Diagram showing the first tile's center coordinates and startX and startY.")
+                }
+            }
+
+            @Step {
+                Increasing the column moves right; increasing the row moves up. Calculate x as `startX + column × tile width` and y as `startY + row × tile height`. Add each node to `tileLayer` and store it in `tileNodesByID` so it can be found again by name.
+
+                @Code(name: "GameScene.swift", file: "06-ProvidedBoard-Placement.swift", previousFile: "06-ProvidedBoard-Placement-HighlightBaseline.swift") {
+                    @Image(source: 06-board-layout-row-column.png, alt: "Diagram showing how row and column values correspond to tile positions.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Synchronize state and color") {
+        @ContentAndMedia {
+            After values in `GameStore` change, the tile colors on screen must be updated to match.
+        }
+
+        @Steps {
+            @Step {
+                Add `fillColor(for:)` below `buildTwoByTwoBoard()` in `GameScene.swift`, and use this method to determine the color when creating each tile.
+
+                Note: `fillColor(for:)` takes a tile ID and decides which color to use. It returns blue for the current tile, teal for a previously visited tile, and white for an unvisited tile.
+
+                @Code(name: "GameScene.swift", file: "06-FillColor.swift", previousFile: "06-TwoByTwoBoard.swift") {
+                    @Image(source: preview-06-step-08.png, alt: "Actual iPhone Simulator showing a 2×2 board with a blue current tile after applying fillColor(for:).")
+                }
+            }
+
+            @Step {
+                Add `syncFromStore()` below `fillColor(for:)`. This method iterates through the tiles stored in `tileNodesByID` and updates each color to match the current state.
+
+                Note: When `GameStore` values change, the colors of existing nodes do not update automatically. `syncFromStore()` reads the state and synchronizes the screen with it.
+
+                @Code(name: "GameScene.swift", file: "06-SyncFromStore-Method.swift", previousFile: "06-FillColor.swift") {
+                    @Image(source: preview-06-step-09.png, alt: "Actual iPhone Simulator showing the 2×2 board and blue current tile after adding syncFromStore().")
+                }
+            }
+
+            @Step {
+                Inside `touchesBegan(_:with:)`, call `syncFromStore()` after calling `gameStore.selectTile(id:)`. Remove the existing diagnostic `print` statements.
+
+                Note: The tap sequence is now `Read tile name -> Update GameStore state -> Synchronize tile colors`.
+
+                @Code(name: "GameScene.swift", file: "06-SyncFromStore.swift", previousFile: "06-SyncFromStore-Method.swift") {
+                    @Image(source: preview-06-step-10.png, alt: "Actual iPhone Simulator showing a 2×2 board whose colors can be synchronized with the state after a tap.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            Run the app. The four tiles should appear as a 2×2 board without gaps, and their colors should change when you tap them.
+        }
+
+        @Steps {
+            @Step {
+                First check that the `Hello SpriteKit` title is gone. Then check that no background-colored gaps appear between the four cells, that each tile is square, and that the board is centered on the screen. Confirm that the blue tile is the current tile and visited tiles remain teal. Reduced console output is also expected.
+
+                @Image(source: preview-06-step-10.png, alt: "Actual iPhone Simulator showing a title-free 2×2 board without gaps, with the current tile_0_0 in blue.")
+            }
+        }
+    }
+}

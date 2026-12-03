@@ -1,0 +1,1 @@
+showTouchDot(at: hitResult.worldCoordinates)

@@ -1,0 +1,89 @@
+@Tutorial(time: 9, projectFiles: "PuzzleSupport.zip") {
+    @Intro(title: "05. Store selection state with GameStore") {
+        In this chapter, separate the values the game needs to remember into `GameStore`.
+
+        In the previous chapter, you printed the tapped tile name in the console. Now store that name as the current tile, record visited tiles, and keep track of the order in which tiles were selected.
+    }
+
+    @Section(title: "Prepare the GameStore file") {
+        @ContentAndMedia {
+            The supplied `GameStore.swift` file stores the game's selection state. The screen remains the same as in Chapter 4.
+        }
+
+        @Steps {
+            @Step {
+                Download `PuzzleSupport.zip` from Project files at the top of this page and unzip it in Finder. The `05` folder contains a file for storing selection state, the `06` folder contains a file for creating a 2×2 board, and the `07` folder contains the game rule files.
+
+                For this chapter, drag only `GameStore.swift` from the `05` folder into Xcode.
+
+                @Image(source: 05-puzzle-support-folders.png, alt: "Finder showing the extracted 05, 06, and 07 folders and their Swift files.")
+            }
+
+            @Step {
+                Open the Xcode project you worked on through Chapter 4. In the Project Navigator on the left, find the app source folder containing `ContentView.swift` and `GameScene.swift`. Drag `GameStore.swift` from Finder into that folder.
+
+                @Image(source: 05-project-navigator-before.png, alt: "The app source folder containing ContentView and GameScene in the Xcode Project Navigator.")
+            }
+
+            @Step {
+                In the file addition options dialog, select `Copy files to destination` under `Action`. This copies the downloaded file into the project folder.
+
+                Under `Targets`, check that the item matching the app name you chose in Chapter 1 is selected, then click `Finish`. A Swift file must belong to the app target to be built with the app.
+
+                @Image(source: 05-add-file-options.png, alt: "Xcode's file addition options with Copy files to destination and the CubeOneStrokePlayable target selected.")
+            }
+
+            @Step {
+                In the Project Navigator on the left, confirm that `GameStore.swift` is in the same app source folder as `GameScene.swift`.
+
+                Note: If you selected the app target in the previous step, no further configuration is needed. If the file addition dialog was skipped or you didn't select the app target, select the file and press `Option + Command + 1` to open the File Inspector and check `Target Membership`.
+            }
+
+            @Step {
+                In the supplied file, `currentTileID` stores the current tile, `visitedTileIDs` stores visited tiles, and `pathTileIDs` stores the selection order. `selectTile(id:)` updates all three values together. The screen only needs to call this method instead of modifying the state directly.
+
+                Note: `private(set)` allows code outside the class to read the state but prevents it from modifying the state directly.
+
+                @Code(name: "GameStore.swift", file: "05-GameStoreState.swift")
+            }
+        }
+    }
+
+    @Section(title: "Use GameStore from GameScene") {
+        @ContentAndMedia {
+            `GameScene` reads the name of the touched tile. Now pass that name to `GameStore` to store it as state.
+        }
+
+        @Steps {
+            @Step {
+                In the `GameScene` class in `GameScene.swift`, add the `gameStore` property below `tileLayer`.
+
+                Note: `gameStore` stores the currently selected tile, visited tiles, and the order of selection. `private let gameStore = GameStore()` creates a single store for continued use inside `GameScene`.
+
+                @Code(name: "GameScene.swift", file: "05-ConnectStore-Property.swift", previousFile: "04-TileTapHandling.swift")
+            }
+
+            @Step {
+                Inside `touchesBegan(_:with:)`, replace `print("Tapped tile: ...")` with a call to `gameStore.selectTile(id:)`. Then print the current tile and path in the console.
+
+                Note: The tap sequence in this chapter is `Find the tile name at the touch location -> Pass the selection to GameStore -> Inspect the stored state in the console`. Console output is a temporary way to confirm that the state changed.
+
+                @Code(name: "GameScene.swift", file: "05-ConnectTapToStore.swift", previousFile: "05-ConnectStore-Property.swift")
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            When you tap a tile, the current tile and visited tile list in GameStore should change.
+        }
+
+        @Steps {
+            @Step {
+                Tap a tile and check that the current tile and path appear in the console.
+
+                @Image(source: preview-05-game-store-screen.png, alt: "Actual Xcode Preview showing the blue and white tiles below the Hello SpriteKit title after connecting GameStore.")
+            }
+        }
+    }
+}

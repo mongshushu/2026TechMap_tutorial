@@ -1,0 +1,54 @@
+@Tutorial(time: 7) {
+    @Intro(title: "04. Read the name of a tapped tile") {
+        In this chapter, assign hidden names to tiles and print the name of the tapped tile in the console.
+
+        The focus is on understanding how SpriteKit finds a node at the touch location and reads which tile it represents, before storing any selections.
+    }
+
+    @Section(title: "Print the name of the tapped tile") {
+        @ContentAndMedia {
+            Assign hidden names to the tile nodes and print the name of the tile at the tapped location in the console.
+        }
+
+        @Steps {
+            @Step {
+                Inside `buildTwoTileBoard()` in `GameScene.swift`, assign a `name` immediately after creating each of `startTile` and `nextTile`.
+
+                Note: `name` is not a visible label. It is a hidden identifier assigned to a SpriteKit node. When you find a touched node, use this name to identify whether it is a tile.
+
+                @Code(name: "GameScene.swift", file: "04-TileNames.swift", previousFile: "03-TwoTiles.swift")
+            }
+
+            @Step {
+                Add `touchesBegan(_:with:)` below `buildTwoTileBoard()` in `GameScene.swift`. Get the first touch, calculate its location in scene coordinates, and print the number of nodes at that position in the console.
+
+                Note: SpriteKit invokes `touchesBegan(_:with:)` when a touch begins. `firstTouch.location(in: self)` obtains the touch coordinates relative to the current `GameScene`, and `nodes(at:)` finds the nodes at those coordinates.
+
+                @Code(name: "GameScene.swift", file: "04-TouchLocation.swift", previousFile: "04-TileNames.swift")
+            }
+
+            @Step {
+                Inside `touchesBegan(_:with:)`, read the `touchedNodes` one by one and print the tile name in the console if `nodeName.hasPrefix("tile_")` is true.
+
+                Note: Several nodes may overlap at a touch location. `guard let nodeName = touchedNode.name else { continue }` skips unnamed nodes, and `hasPrefix("tile_")` filters for tile names.
+
+                @Code(name: "GameScene.swift", file: "04-TileTapHandling.swift", previousFile: "04-TouchLocation.swift")
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            Run the app and tap a tile. The console should print either `Tapped tile: tile_0_0` or `Tapped tile: tile_0_1`.
+        }
+
+        @Steps {
+            @Step {
+                Tap the blue and white tiles separately and check that the console prints different names for the two tiles.
+
+       @Image(source: preview-04-xcode-console.png, alt: "Actual Xcode screen showing Hello SpriteKit, the blue and white tiles, and Tapped tile: tile_0_0 in the console after tapping the blue tile.")
+            }
+        }
+    }
+
+}

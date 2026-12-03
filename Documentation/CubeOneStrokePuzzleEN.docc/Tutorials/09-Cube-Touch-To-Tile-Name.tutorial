@@ -1,0 +1,125 @@
+@Tutorial(time: 10) {
+    @Intro(title: "09. Read the name of a tile tapped on the cube") {
+        In this chapter, when you tap the surface of the SceneKit cube, calculate which tile of the SpriteKit board corresponds to the tap.
+
+        In Chapter 8, you identified which material face of the cube was tapped. Now read SceneKit's surface coordinates from the same tap result and convert them to the tile names used in the SpriteKit board, such as `tile_0_0` and `tile_0_1`.
+    }
+
+    @Section(title: "Read SceneKit surface coordinates") {
+        @ContentAndMedia {
+            The result of `hitTest` is the 3D hit result calculated by SceneKit.
+
+            In this section, read the coordinates within the cube's material face from that result. These coordinates describe a position relative to the cube surface, rather than a SpriteKit tile name.
+
+            Step 1 uses the scene and view from Chapter 8 unchanged. In Step 2, tapping the cube displays the surface coordinates instead of the material number in the diagnostic message below.
+        }
+
+        @Steps {
+            @Step {
+                Start with the final code from Chapter 8. Currently, `handleTap(at:in:)` passes `point`, the tapped position on the iPhone screen, to `hitTest` and reads the cube's material number from the result.
+
+                Note: `point` is the 2D position where the finger touched the iPhone screen. `hitResult.geometryIndex` identifies which material face of the SceneKit cube was hit. Now read the coordinates within that face from the same `hitResult`.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-SceneKitViewModel-HitTest.swift")
+            }
+
+            @Step {
+                Change the last part of `handleTap(at:in:)` in `SceneKitPuzzleViewModel.swift`. Instead of displaying `geometryIndex` directly, read the coordinates within the material face with `textureCoordinates(withMappingChannel:)` and display them in `debugText`.
+
+                Note: The `0` in `withMappingChannel: 0` selects the first texture-coordinate mapping channel. `textureCoordinate.x` is the horizontal position on the SceneKit material face: `0` is one edge and `1` is the opposite edge. `textureCoordinate.y` is the vertical position, with `0` and `1` at opposite vertical edges. These values describe a location on the cube surface, not the iPhone screen or a SpriteKit tile name.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "09-TextureCoordinate.swift", previousFile: "08-SceneKitViewModel-HitTest.swift") {
+                    @Image(source: preview-09-texture-coordinate-xcode.png, alt: "Actual Xcode Simulator showing the surface coordinates x and y in the diagnostic message after tapping the board face of the cube.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Convert surface coordinates to a board position") {
+        @ContentAndMedia {
+            Once you have the coordinates within a material face, calculate which row and column of the 2×2 SpriteKit board they correspond to.
+
+            SceneKit surface coordinates are expressed in the range `0...1` within a material face. In this section, implement the calculation that converts this range to `row` and `column` indices on a two-cell-wide SpriteKit board.
+
+            The diagram in Step 1 explains how to divide the coordinate range into board cell indices. Steps 2 and 3 implement this calculation and change the diagnostic message to show `row` and `column`.
+        }
+
+        @Steps {
+            @Step {
+                First examine the calculation for converting a surface coordinate in the range `0...1` to an index on a two-cell-wide board. `0...1` represents the entire face as a proportion. Multiplying by `2`, the number of cells in a row, expands the range to `0...2`. The `0...1` interval corresponds to cell 0, and the `1...2` interval to cell 1.
+
+                Note: Multiply by `2` because the current board has two cells per row. If `x` is `0.2`, then `0.2 * 2 = 0.4`, which converts to integer column `0`. If `x` is `0.7`, then `0.7 * 2 = 1.4`, which converts to integer column `1`.
+
+                @Image(source: texture-coordinate-to-board-index.png, alt: "Diagram showing the 0-to-1 surface coordinate range scaled to the 0-to-2 range of a two-cell-wide board.")
+            }
+
+            @Step {
+                Add a small method named `boardPosition(from:)` below `handleTap(at:in:)`. It takes coordinates within the SceneKit material face and converts them to `row` and `column` indices on the 2×2 SpriteKit board.
+
+                Note: `boardPosition(from:)` is a helper that isolates the coordinate calculation from the tap-handling flow. A helper is a small, named method that performs one task of a larger method. Here, calculate the column from `textureCoordinate.x` and the row from `textureCoordinate.y`. `min` and `max` keep boundary values such as `1.0 * 2` from producing the index `2`, which is outside the board.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "09-BoardPositionHelper.swift", previousFile: "09-TextureCoordinate.swift")
+            }
+
+            @Step {
+                Call `boardPosition(from:)` in `handleTap(at:in:)`. The message below the screen now displays the SpriteKit board's `row` and `column` instead of raw surface coordinates.
+
+                Note: `boardPosition(from:)` is the small, named method containing the shared calculation. Instead of printing `textureCoordinate` directly, inspect the cell indices that the board will use.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "09-BoardPosition.swift", previousFile: "09-BoardPositionHelper.swift") {
+                    @Image(source: preview-09-board-position-xcode.png, alt: "Actual Xcode Simulator showing the row and column indices in the diagnostic message after tapping the board face of the cube.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Create a tile name from row and column") {
+        @ContentAndMedia {
+            `GameStore` and `GameScene` identify tiles by names such as `"tile_0_0"`.
+
+            In this section, convert the `row` and `column` calculated from the cube surface into a string that follows the existing SpriteKit tile naming convention.
+        }
+
+        @Steps {
+            @Step {
+                First prepare `TileID` to hold `row` and `column` together. This value serves as the address of one cell on the SpriteKit board.
+
+                Note: SceneKit provides a location within the cube surface, while the SpriteKit board identifies a cell by its `row` and `column`. Combining the two values in a single `TileID` lets you use them together as a cell address.
+
+                @Code(name: "TileID.swift", file: "09-TileID.swift")
+            }
+
+            @Step {
+                Add `tileID(row:column:)` below `boardPosition(from:)`. This method combines `row` and `column` into a `TileID`, and `handleTap(at:in:)` displays that address in `debugText`.
+
+                Note: `TileID(row: 0, column: 1)` identifies the cell in row 0, column 1 of the SpriteKit board. With `TileID.name`, you can also generate a node name such as `tile_0_1` from the same value when needed.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "09-TileIDFromTextureCoordinate.swift", previousFile: "09-BoardPosition.swift") {
+                    @Image(source: preview-09-tile-name-xcode.png, alt: "Actual Xcode Simulator showing a tile name such as tile_0_1 in the diagnostic message after tapping the board face of the cube.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            When you tap the SpriteKit board face of the cube, the message below the screen should show the tile name.
+        }
+
+        @Steps {
+            @Step {
+                First tap several locations on the board face of the cube. The `row`, `column`, or tile name in the diagnostic message should change according to the tap location.
+
+                Note: Changing numbers indicate that the SceneKit surface coordinates are being received correctly. Tapping slightly different positions within the same cell should keep the same tile name.
+            }
+
+            @Step {
+                Tap the four cells one at a time and check that one of `tile_0_0`, `tile_0_1`, `tile_1_0`, or `tile_1_1` appears.
+
+                Note: The flow in this chapter is `iPhone screen tap location -> SceneKit hitTest result -> SceneKit textureCoordinate -> SpriteKit board row/column -> Tile name`. The key is converting the tapped screen location into a tile name that the game state can understand.
+
+                @Image(source: preview-09-final-xcode.png, alt: "Final Chapter 9 screen in the actual Xcode Simulator showing tile_1_1 after tapping one of the four cells.")
+            }
+        }
+    }
+}

@@ -1,0 +1,42 @@
+@Tutorials(name: "Cube One-Stroke Puzzle") {
+    @Intro(title: "Cube One-Stroke Puzzle") {
+        Build an app with Swift and SwiftUI and implement a 2D puzzle with SpriteKit. Use GameStore to manage selection state and rules, apply the puzzle screen to one face of a 3D SceneKit cube, and connect taps on the cube surface to puzzle selection.
+
+        Language: [한국어](/2026TechMap_tutorial/CubeOneStrokePuzzleKO/tutorials/cube-one-stroke-puzzle-ko/).
+
+        The code and screenshots match the Korean edition, so some in-app labels and diagnostic messages appear in Korean.
+
+        @Image(source: preview-10-final-xcode.png, alt: "Actual screen of the completed Chapter 10 app after connecting the four tiles on the cube surface, displaying the one-stroke puzzle success message.")
+    }
+
+    @Chapter(name: "Build the SpriteKit screen and board") {
+        @Image(source: chapter-spritekit.svg, alt: "Four SpriteKit tiles and the SpriteKit label.")
+
+        Display a SpriteKit scene in SwiftUI and learn about layers, tiles, and touch handling on a small screen.
+
+        @TutorialReference(tutorial: "doc:01-SpriteKit-Scene-And-Container-Layers")
+        @TutorialReference(tutorial: "doc:02-SpriteKit-Tiles-And-Touch-Names")
+        @TutorialReference(tutorial: "doc:03-Foundation-Board-Model-And-TileID")
+        @TutorialReference(tutorial: "doc:04-Foundation-GameStore-And-Neighbor-Rule")
+    }
+
+    @Chapter(name: "Create state and 2D rules") {
+        @Image(source: chapter-foundation.svg, alt: "Connected circles representing puzzle data and rules.")
+
+        Add the supplied game logic and 2×2 board files to the existing project. Learn how to connect tile selection state and 2D neighbor rules to the screen.
+
+        @TutorialReference(tutorial: "doc:05-SwiftUI-StateObject-And-Scene-Connection")
+        @TutorialReference(tutorial: "doc:06-SwiftUI-Undo-And-Three-By-Three")
+        @TutorialReference(tutorial: "doc:07-SceneKit-Cube-Material-And-Texture-Touch")
+    }
+
+    @Chapter(name: "Connect the SceneKit cube and puzzle") {
+        @Image(source: chapter-scenekit.svg, alt: "A SceneKit cube with a SpriteKit puzzle screen on one face.")
+
+        Attach the SpriteKit face to the SceneKit cube and connect taps on the cube surface to one-stroke puzzle selection.
+
+        @TutorialReference(tutorial: "doc:08-SceneKit-Rotation-Mode")
+        @TutorialReference(tutorial: "doc:09-Cube-Touch-To-Tile-Name")
+        @TutorialReference(tutorial: "doc:10-Cube-Touch-To-One-Stroke")
+    }
+}

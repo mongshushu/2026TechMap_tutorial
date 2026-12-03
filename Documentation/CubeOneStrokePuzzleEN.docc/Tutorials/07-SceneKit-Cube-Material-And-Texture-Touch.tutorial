@@ -1,0 +1,87 @@
+@Tutorial(time: 11, projectFiles: "PuzzleSupport.zip") {
+    @Intro(title: "07. Add BoardModel and neighbor rules") {
+        In this chapter, prevent arbitrary tile selections by allowing only neighbors of the current tile to be selected.
+
+        Through Chapter 6, knowing a tile's name was enough to change the selection state. Now define the board structure separately and accept only selections allowed by that structure.
+    }
+
+    @Section(title: "Apply the game rule files") {
+        @ContentAndMedia {
+            Keep the board appearance from Chapter 6 while preventing selection of visited tiles and tiles that are not neighbors.
+        }
+
+        @Steps {
+            @Step {
+                Open the `07` folder extracted in Chapter 5. Add `BoardModel.swift` to the app source folder using the same method as in Chapter 5. Copy the entire contents of the supplied `GameStore.swift`, select all the existing code in Xcode's `GameStore.swift`, and paste to replace it. Keep the existing `GameScene.swift` unchanged.
+            }
+
+            @Step {
+                To allow selection of only tiles that exist on the board, store the four tile names in `tileIDs` in `BoardModel`. `twoByTwo` is the value that describes the structure of the 2×2 board.
+
+                Note: `BoardModel` does not draw the screen. It records which tiles exist on the board and which tiles touch one another. `tileIDs` contains `tile_0_0`, `tile_0_1`, `tile_1_0`, and `tile_1_1`, created in Chapter 6.
+
+                @Code(name: "BoardModel.swift", file: "07-ProvidedBoard-TileIDs.swift", previousFile: "07-BoardModel-TileIDs-HighlightBaseline.swift")
+            }
+
+            @Step {
+                To allow movement only between tiles that share an edge, `neighbors` stores the current tile ID as a key and the list of adjacent tile IDs as its value. For example, the bottom-left `tile_0_0` has `tile_0_1` to its right and `tile_1_0` above it as neighbors, but does not include the diagonal `tile_1_1`.
+
+                Note: `isNeighbor(from:to:)` retrieves the current tile's neighbor list using `neighbors[currentTileID]`. It returns `true` if the list contains `nextTileID` and `false` otherwise.
+
+                @Code(name: "BoardModel.swift", file: "07-BoardModel.swift", previousFile: "07-BoardModel-TileIDs.swift") {
+                    @Image(source: 06-board-layout-row-column.png, alt: "Diagram showing the four tile positions according to row and column in a 2×2 board.")
+                }
+            }
+
+            @Step {
+                To check the rules before selecting, `GameStore` reads the 2×2 board structure through `board`. `GameStore` manages the current selection state, while `BoardModel` manages the tile list and neighbor relationships.
+
+                Note: `canSelectTile(id:)` checks whether a selection is allowed without changing the state. It returns `false` for a tile that does not exist on the board or has already been visited. If both checks pass, it uses `isNeighbor(from:to:)` to determine whether the tile is adjacent to the current tile.
+
+                @Code(name: "GameStore.swift", file: "07-ProvidedGameStore-CanSelect.swift", previousFile: "07-GameStore-CanSelect-HighlightBaseline.swift")
+            }
+
+            @Step {
+                To record only selections that pass the rules, `selectTile(id:)` first calls `canSelectTile(id:)`. If selection is not allowed, it returns `false` without changing the state. If selection is allowed, it updates the current tile, visited tiles, and path, then returns `true`.
+
+                Note: `Bool` is a type that holds either `true` or `false`. Here, it is used as the return type to indicate whether the selection succeeded.
+
+                @Code(name: "GameStore.swift", file: "07-GameStoreNeighbor.swift", previousFile: "07-GameStore-Select-HighlightBaseline.swift")
+            }
+        }
+    }
+
+    @Section(title: "Update the screen only after a successful selection") {
+        @ContentAndMedia {
+            Because `GameStore` can now reject selections, `GameScene` updates the tile colors only when a selection succeeds. Keep the title-free 2×2 board layout from Chapter 6.
+
+            From this section onward, edit the code in `GameScene.swift` yourself to connect the game rules you applied earlier to the SpriteKit screen.
+        }
+
+        @Steps {
+            @Step {
+                Inside `touchesBegan(_:with:)` in `GameScene.swift`, call `syncFromStore()` only when `gameStore.selectTile(id:)` returns `true`.
+
+                Note: Tapping a diagonal or previously visited tile makes `selectTile(id:)` return `false`. Because the `GameStore` state has not changed, there is no need to update tile colors.
+
+                @Code(name: "GameScene.swift", file: "07-GameScene-SelectBool.swift", previousFile: "06-SyncFromStore.swift")
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            It should not be possible to move directly from `tile_0_0` to `tile_1_1`.
+
+            Tapping a previously visited tile should not select it again. Only successful moves should be added to `pathTileIDs`.
+        }
+
+        @Steps {
+            @Step {
+                From the bottom-left starting tile `tile_0_0`, tap the diagonally opposite tile in the top right; its color should not change. Tap `tile_0_1` in the bottom right; the current tile should be blue, and the previous tile teal. Check that tapping the bottom-left tile again does not change the colors.
+
+                @Image(source: preview-06-step-10.png, alt: "Simulator screen showing the initial 2×2 board with the bottom-left tile_0_0 in blue.")
+            }
+        }
+    }
+}

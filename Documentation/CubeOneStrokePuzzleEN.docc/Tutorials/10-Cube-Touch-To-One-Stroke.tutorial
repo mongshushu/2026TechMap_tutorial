@@ -1,0 +1,155 @@
+@Tutorial(time: 9) {
+    @Intro(title: "10. Connect cube taps to one-stroke puzzle selection") {
+        Connect the `TileID` created in Chapter 9 to actual puzzle selection.
+
+        First, unify the string-based tile state used in Chapters 7 and 8 around `TileID`. Then convert the tapped location on the cube into a tile and check whether you can move one cell from the current tile. Update the path and SpriteKit board colors only when the move is valid.
+    }
+
+    @Section(title: "Connect TileID to the existing puzzle code") {
+        @ContentAndMedia {
+            In Chapter 9, you converted coordinates on the cube surface to a `TileID`. The existing `BoardModel`, `GameStore`, and `GameScene` still use strings as tile addresses, so first make all three files use the same `TileID` type.
+
+            The screen looks the same at the end of this section. Rather than changing the screen, align the data types so the SceneKit selection code in the next section can use the same tile addresses.
+        }
+
+        @Steps {
+            @Step {
+                Change `BoardModel` to use `TileID` instead of `String` for tile addresses. Apply the type changes to the three files in sequence before running the app.
+
+                Note: `TileID` represents a tile address containing both row and column. First, make `BoardModel` store neighbor relationships between `TileID` values. This step alone does not change the screen.
+
+                @Code(name: "BoardModel.swift", file: "10-BoardModel-TileID.swift", previousFile: "07-BoardModel.swift")
+            }
+
+            @Step {
+                Change the current tile and visited path in `GameStore` to use `TileID` as well. Replace this file immediately after changing `BoardModel`.
+
+                Note: Using the same `TileID` in `GameStore` lets you pass the tile address from SceneKit to the selection rules without converting it back to a string. The screen still looks the same in this step.
+
+                @Code(name: "GameStore.swift", file: "10-GameStore-TileID.swift", previousFile: "07-GameStoreNeighbor.swift")
+            }
+
+            @Step {
+                Change the tile dictionary and selection handling in `GameScene` to use `TileID`. Node names still look like `tile_0_0`, but the internal keys are `TileID` values.
+
+                Note: When `GameScene` uses `TileID` as a key, you can find the screen node using the same address provided by `GameStore`. After applying this step, the 2×2 board still looks the same.
+
+                @Code(name: "GameScene.swift", file: "10-GameScene-TileID.swift", previousFile: "08-GameScene-SetUpPuzzleScene.swift")
+            }
+
+            @Step {
+                Add `tileID(from:)` to `BoardModel`. This method converts SceneKit surface coordinates to a `TileID` on the 2×2 board.
+
+                Note: `CGPoint`, used in this file, is a coordinate type provided by Core Graphics. Import `CoreGraphics` because `tileID(from:)` uses `CGPoint` for its `textureCoordinate` parameter and the x and y coordinate calculations. SceneKit's surface coordinates differ from the puzzle's tile addresses, so keep the conversion inside `BoardModel`.
+
+                @Code(name: "BoardModel.swift", file: "10-BoardModel-TextureCoordinate.swift", previousFile: "10-BoardModel-TileID.swift")
+            }
+
+            @Step {
+                Add `render(path:current:)` to `GameScene`. This method reads the path passed by the SceneKit view model and updates the colors of the current and previously visited tiles.
+
+                Note: `GameScene` does not manage the cube's selection state alongside its own tile-selection code. Here, add only the responsibility of displaying the supplied `TileID` path on the SpriteKit screen. The existing 2×2 board remains unchanged; in the next section, you begin applying SceneKit selection results.
+
+                @Code(name: "GameScene.swift", file: "10-GameScene-Render.swift", previousFile: "10-GameScene-TileID.swift")
+            }
+        }
+    }
+
+    @Section(title: "Connect cube taps to selectTile") {
+        @ContentAndMedia {
+            By the end of this section, tapping the cube passes the calculated `TileID` to the `selectTile` method as input. You do not check whether the move is valid or change board colors at this point.
+
+            `handleTap(at:in:)` converts the cube surface coordinates to a `TileID`, then calls `selectTile`. `selectTile` is the method that applies the supplied tile address to the puzzle state.
+        }
+
+        @Steps {
+            @Step {
+                Prepare the selection state and board so you can pass the `TileID` created in `handleTap(at:in:)` to `selectTile`. Replace the line that only displayed the tile name with a call to the selection method.
+
+                Note: `TileID` is the result of converting cube surface coordinates into the address of a SpriteKit board cell. `BoardModel` converts the surface coordinates into a board `TileID`, and `selectTile` uses that address for the selection rules.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "10-SceneKitViewModel-SelectEntry.swift", previousFile: "09-TileIDFromTextureCoordinate.swift")
+            }
+
+            @Step {
+                Inside `selectTile(_:textureCoordinate:)`, first check the current puzzle selection state.
+
+                Note: `selectTile` does not select a tile simply because it receives a tap. First check whether the puzzle is already complete or the cell has been visited. Continue to the next rule only if the checks pass.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "10-SceneKitViewModel-SelectionChecks.swift", previousFile: "10-SceneKitViewModel-SelectEntry.swift")
+            }
+        }
+    }
+
+    @Section(title: "Add only one-cell moves to the path") {
+        @ContentAndMedia {
+            By the end of this section, a tap on a diagonal or previously visited tile does not add it to the path, and a message below the screen explains why the move was rejected. The path data for valid tiles is also stored for the next screen update.
+
+            Apply `BoardModel.isNeighbor` from Chapter 7 to the SceneKit tap flow. Extend the path only when moving one cell horizontally or vertically from the current tile.
+        }
+
+        @Steps {
+            @Step {
+                Call `BoardModel.isNeighbor(from:to:)` to check whether the current tile and new tile are neighbors. If not, stop the selection and change the diagnostic message.
+
+                Note: `BoardModel` already has a list of each tile's neighbors. Rather than recalculating row and column differences on the SceneKit side, delegate to the same `BoardModel` rule so it matches the SpriteKit selection rules.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "10-SceneKitViewModel-NeighborCheck.swift", previousFile: "10-SceneKitViewModel-SelectionChecks.swift") {
+                    @Image(source: preview-10-invalid-neighbor-xcode.png, alt: "Actual Xcode Simulator showing a message that the move is not allowed after tapping diagonally from the starting tile.")
+                }
+            }
+
+            @Step {
+                Record a tile that passes all checks in `currentTileID` and `pathTileIDs`, and check whether the number of tiles in the path matches the number of tiles on the board.
+
+                Note: `currentTileID` is the last cell reached, and `pathTileIDs` is the order of selections so far. `isStageComplete` indicates whether every tile on the board is included in the path.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "10-SceneKitViewModel-UpdatePath.swift", previousFile: "10-SceneKitViewModel-NeighborCheck.swift")
+            }
+        }
+    }
+
+    @Section(title: "Apply selections to the SpriteKit screen") {
+        @ContentAndMedia {
+            By the end of this section, every valid tap updates the SpriteKit board colors on the cube's face. The current tile is blue, and previously visited tiles are teal.
+
+            Immediately after the state changes, call `renderBoards()` to redraw the SpriteKit board attached to the cube face.
+        }
+
+        @Steps {
+            @Step {
+                Call `renderBoards()` immediately after updating the path, then display the selection or completion result in `debugText`.
+
+                Note: `currentTileID` and `pathTileIDs` store the selection result, while `renderBoards()` reads those values to update the color of each tile in `faceScene`. Changing values and redrawing the screen are separate tasks, so call the screen update immediately after changing the path.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "10-SceneKitViewModel-RenderBoards.swift", previousFile: "10-SceneKitViewModel-UpdatePath.swift") {
+                    @Image(source: preview-10-path-xcode.png, alt: "Actual Xcode Simulator showing visited tiles in teal and the current tile in blue after a valid tap.")
+                }
+            }
+
+            @Step {
+                On the board face of the cube, tap neighboring tiles in order from the starting tile to include all four cells in the path. You'll see the final screen in the Check the result section.
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            In the final section, add no code. Check the actual Xcode Simulator screen after connecting all four cells.
+        }
+
+        @Steps {
+            @Step {
+                Start at `tile_0_0` and tap neighboring tiles in order. The board colors should change with each valid move, and a success message should appear after visiting all four cells.
+            }
+
+            @Step {
+                This is the final screen after connecting all four cells. The bottom of the screen shows the one-stroke puzzle success message (`한붓그리기 성공`) and the last tile name.
+
+                Note: Once all four cells are included in the path, `isStageComplete` becomes `true`, and `debugText` displays the success message and the last tile name.
+
+                @Image(source: preview-10-final-xcode.png, alt: "Final Chapter 10 screen in the actual Xcode Simulator showing the success message and last tile name after connecting all four cells.")
+            }
+        }
+    }
+}

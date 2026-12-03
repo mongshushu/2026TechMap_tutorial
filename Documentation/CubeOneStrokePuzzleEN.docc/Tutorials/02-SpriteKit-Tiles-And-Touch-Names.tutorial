@@ -1,0 +1,58 @@
+@Tutorial(time: 5) {
+    @Intro(title: "02. Organize the screen with a HUD layer") {
+        In this chapter, move the `titleLabel` from Chapter 1 into `hudLayer`.
+
+        The screen may look almost identical. What changes is the structure that holds the nodes, not their appearance. The goal is to group HUD elements such as the title inside `hudLayer` instead of attaching them directly to the scene.
+    }
+
+    @Section(title: "Place titleLabel in hudLayer") {
+        @ContentAndMedia {
+            `hudLayer` is an empty group that holds other nodes. In this section, place `titleLabel` inside `hudLayer` instead of directly attaching it to the scene.
+
+            At the end of Chapter 1, the structure was `GameScene -> titleLabel`. At the end of Chapter 2, it becomes `GameScene -> hudLayer -> titleLabel`. The visual difference is small because there is only one label, but the code now indicates that the title belongs to the HUD group.
+        }
+
+        @Steps {
+            @Step {
+                In the `GameScene` class in `GameScene.swift`, add the `hudLayer` property above `didMove(to:)`. This node is not a visible element itself; it is an empty container for HUD nodes.
+
+                Note: Placing `hudLayer` above `didMove(to:)` in the code does not mean it is drawn higher on the screen. Declaring it as a class property lets you reuse the same `hudLayer` in `didMove(to:)` and other methods.
+
+                @Code(name: "GameScene.swift", file: "02-HUDLayer-Property.swift", previousFile: "01-GameScene-TitleLabel.swift")
+            }
+
+            @Step {
+                Inside `didMove(to:)` in `GameScene.swift`, add `hudLayer` to the scene below `backgroundColor = .systemGray6`.
+
+                Note: Declaring `hudLayer` as a property prepares a named node. It is not yet part of the scene, so nodes inside it cannot be seen in the scene hierarchy. Call `addChild(hudLayer)` to make `hudLayer` a child of `GameScene`.
+
+                @Code(name: "GameScene.swift", file: "02-HUDLayer-AddToScene.swift", previousFile: "02-HUDLayer-Property.swift")
+            }
+
+            @Step {
+                In `didMove(to:)` in `GameScene.swift`, replace `addChild(titleLabel)` with `hudLayer.addChild(titleLabel)`.
+
+                Note: `hudLayer.addChild(titleLabel)` puts `titleLabel` inside `hudLayer`. The same label remains visible, but its parent node is now `hudLayer` rather than the scene. This structure lets you read and manage informational nodes such as titles, scores, and instructions as a single HUD group.
+
+                @Code(name: "GameScene.swift", file: "02-HUDLayer-MoveLabel.swift", previousFile: "02-HUDLayer-AddToScene.swift")
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            Run the app. The screen should look almost the same as it did in Chapter 1. It is normal that no new UI appears in this chapter.
+
+            The code should now have the structure `GameScene -> hudLayer -> titleLabel`. The result is a separate place to group HUD nodes, rather than a new UI element.
+        }
+
+        @Steps {
+            @Step {
+                Check that the `Hello SpriteKit` label remains visible in Preview or the running app. The code should contain both `addChild(hudLayer)` and `hudLayer.addChild(titleLabel)`.
+
+                @Image(source: preview-02-hud-layer-hello-spritekit.png, alt: "GameScene in Xcode Preview, still showing the Hello SpriteKit label after applying the hudLayer structure.")
+            }
+        }
+    }
+
+}

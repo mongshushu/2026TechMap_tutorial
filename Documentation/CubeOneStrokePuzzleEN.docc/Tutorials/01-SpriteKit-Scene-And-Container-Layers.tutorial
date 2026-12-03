@@ -1,0 +1,117 @@
+@Tutorial(time: 11) {
+    @Intro(title: "01. Add a SpriteKit scene and create your first node") {
+        In this tutorial, you'll display an `SKScene` inside a SwiftUI view and use your first node, an `SKLabelNode`, to display the text `Hello SpriteKit`.
+
+        Create a basic SwiftUI app in Xcode and add a `GameScene.swift` file. Check the SpriteKit scene in Preview, then connect it to `ContentView`.
+    }
+
+    @Section(title: "Create an Xcode project") {
+        @ContentAndMedia {
+            This tutorial starts with the basic SwiftUI `App` template instead of the `Game` template.
+        }
+
+        @Steps {
+            @Step {
+                When creating a new project in Xcode, select the `App` template in the `iOS` tab. Don't select the `Game` template.
+
+                Note: The `Game` template creates starter files for SpriteKit automatically. Start with the `App` template so you can build the structure that displays a SpriteKit scene inside a SwiftUI view yourself.
+
+                @Image(source: xcode-new-project-template-app.png, alt: "The iOS App template selected in Xcode's new project template picker.")
+            }
+
+            @Step {
+                Choose a Product Name, set `Interface` to `SwiftUI` and `Language` to `Swift`. Set `Testing System` and `Storage` to `None` because this chapter does not use tests or persistent storage.
+
+                @Image(source: xcode-new-project-options-swiftui.png, alt: "Xcode's new project options with SwiftUI, Swift, and None selected.")
+            }
+        }
+    }
+
+    @Section(title: "Create your first node in GameScene") {
+        @ContentAndMedia {
+            Create a SpriteKit scene in `GameScene.swift` and add your first node, the `Hello SpriteKit` label.
+        }
+
+        @Steps {
+            @Step {
+                Create a new Swift file named `GameScene.swift`. Import `SwiftUI` and SpriteKit, create an empty `GameScene` class that inherits from `SKScene`, and add `#Preview` at the bottom of the file.
+
+                Note: In `GameScene: SKScene`, the type after the colon means that `GameScene` inherits the basic functionality of a SpriteKit scene. SpriteKit can treat it as a scene even though the class is empty, and you can use scene features such as `backgroundColor` and `addChild(...)` in the next step. `#Preview` lets you quickly inspect the current code in the Xcode canvas.
+
+                @Code(name: "GameScene.swift", file: "01-GameScene-Shell.swift") {
+                    @Image(source: preview-01-step-01-empty-scene.png, alt: "An empty SpriteKit scene appearing black in Xcode Preview.")
+                }
+            }
+
+            @Step {
+                Add `didMove(to:)` inside the `GameScene` class in `GameScene.swift` and set the scene's background color.
+
+                Note: `didMove(to:)` is a lifecycle callback that SpriteKit invokes after connecting `GameScene` to an `SKView`. The callback determines when the code runs, while `backgroundColor = .systemGray6` changes the scene's actual background color.
+
+                @Code(name: "GameScene.swift", file: "01-GameScene-DidMove.swift", previousFile: "01-GameScene-Shell.swift") {
+                    @Image(source: preview-01-step-02-gray-scene.png, alt: "GameScene showing only a light gray background in Xcode Preview.")
+                }
+            }
+
+            @Step {
+                Inside `didMove(to:)` in `GameScene.swift`, create an `SKLabelNode` below `backgroundColor = .systemGray6`. Set its font and position, then add it to the scene with `addChild(titleLabel)`.
+
+                Note: An `SKLabelNode` is a node that displays text. Creating it alone does not make it visible; use `addChild(titleLabel)` to make it a child of the scene. `size.width / 2` and `size.height / 2` calculate the scene's center coordinates.
+
+                @Code(name: "GameScene.swift", file: "01-GameScene-TitleLabel.swift", previousFile: "01-GameScene-DidMove.swift") {
+                    @Image(source: preview-01-03-hello-spritekit.png, alt: "The Hello SpriteKit label centered in a light gray scene in Xcode Preview.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Connect to ContentView") {
+        @ContentAndMedia {
+            Once `GameScene` is visible in Preview, display the same scene in `ContentView`, the app's initial view.
+        }
+
+        @Steps {
+            @Step {
+                At the top of `ContentView.swift`, import SpriteKit below `import SwiftUI`. Leave the existing `ContentView` body unchanged for now.
+
+                @Code(name: "ContentView.swift", file: "01-ContentView-ImportSpriteKit.swift", previousFile: "01-ContentView-BeforeSpriteKit.swift") {
+                    @Image(source: preview-01-contentview-hello-world.png, alt: "The original SwiftUI ContentView showing Hello, world! in Xcode Preview.")
+                }
+            }
+
+            @Step {
+                In `ContentView`, create a property above `body` to store a `GameScene`. Then add an `init` to set the scene size and `scaleMode`.
+
+                Note: `scaleMode = .resizeFill` makes `GameScene` fill the size of `SpriteView`. This lets the app display the scene in the same way as the preview.
+
+                @Code(name: "ContentView.swift", file: "01-ContentView-SceneProperty.swift", previousFile: "01-ContentView-ImportSpriteKit.swift") {
+                    @Image(source: preview-01-contentview-hello-world.png, alt: "The original SwiftUI Hello, world! screen remains visible while GameScene is being prepared.")
+                }
+            }
+
+            @Step {
+                Replace the existing `body` of `ContentView`. Pass `gameScene` to `SpriteView(scene:)` to display the SpriteKit scene inside the SwiftUI view.
+
+                Note: When `ContentView.body` returns `SpriteView(scene: gameScene)`, SwiftUI places the SpriteKit scene on screen. After `gameScene` runs `didMove(to:)`, the `Hello SpriteKit` label added with `addChild(titleLabel)` appears.
+
+                @Code(name: "ContentView.swift", file: "01-ContentView-SpriteViewBody.swift", previousFile: "01-ContentView-SceneProperty.swift") {
+                    @Image(source: preview-01-contentview-hello-spritekit.png, alt: "ContentView in Xcode Preview displaying the SpriteKit scene and Hello SpriteKit label.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            Both Preview and the running app should show the SpriteKit scene, with the `Hello SpriteKit` label in the center.
+        }
+
+        @Steps {
+            @Step {
+                Check the `ContentView` preview connected with `SpriteView(scene: gameScene)` in Section 3, Step 3. The SpriteKit scene should fill the view, with the `Hello SpriteKit` label in the center.
+
+                @Image(source: preview-01-contentview-hello-spritekit.png, alt: "ContentView in Xcode Preview displaying the SpriteKit scene and Hello SpriteKit label.")
+            }
+        }
+    }
+}

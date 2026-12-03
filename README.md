@@ -5,7 +5,7 @@ This is a fresh Xcode project for the Cube One-Stroke Puzzle curriculum.
 ## What To Open
 
 - App project: `CubeOneStrokePlayable.xcodeproj`
-- DocC catalog: `CubeOneStrokePlayable/CubeOneStrokePuzzle.docc`
+- English DocC catalog: `Documentation/CubeOneStrokePuzzleEN.docc`
 - Korean DocC catalog: `Documentation/CubeOneStrokePuzzleKO.docc`
 - Learning notebook: `LearningNotebook.md`
 
@@ -29,13 +29,13 @@ DocC hosting base paths include `2026TechMap_tutorial`.
 ```bash
 mkdir -p docs
 
-xcrun docc convert CubeOneStrokePlayable/CubeOneStrokePuzzle.docc \
+xcrun docc convert Documentation/CubeOneStrokePuzzleEN.docc \
   --fallback-display-name "Cube One-Stroke Puzzle" \
-  --fallback-bundle-identifier "com.example.CubeOneStrokePuzzle" \
+  --fallback-bundle-identifier "com.example.CubeOneStrokePuzzleEN" \
   --fallback-bundle-version "1.0.0" \
   --transform-for-static-hosting \
-  --hosting-base-path 2026TechMap_tutorial/CubeOneStrokePuzzle \
-  --output-path docs/CubeOneStrokePuzzle
+  --hosting-base-path 2026TechMap_tutorial/CubeOneStrokePuzzleEN \
+  --output-path docs/CubeOneStrokePuzzleEN
 ```
 
 Korean version:
@@ -52,8 +52,8 @@ xcrun docc convert Documentation/CubeOneStrokePuzzleKO.docc \
 
 After publishing, open:
 
-- English: `https://<github-username>.github.io/2026TechMap_tutorial/CubeOneStrokePuzzle/tutorials/cubeonestrokepuzzle/`
-- Korean: `https://<github-username>.github.io/2026TechMap_tutorial/CubeOneStrokePuzzleKO/tutorials/cubeonestrokepuzzleko/`
+- English: `https://<github-username>.github.io/2026TechMap_tutorial/CubeOneStrokePuzzleEN/tutorials/cube-one-stroke-puzzle/`
+- Korean: `https://<github-username>.github.io/2026TechMap_tutorial/CubeOneStrokePuzzleKO/tutorials/cube-one-stroke-puzzle-ko/`
 
 ## Preview Images
 
@@ -66,7 +66,7 @@ Each code step has a temporary preview slot:
 To add a real screenshot later:
 
 1. Put the image in the catalog's `Resources` folder.
-   - English: `CubeOneStrokePlayable/CubeOneStrokePuzzle.docc/Resources`
+   - English: `Documentation/CubeOneStrokePuzzleEN.docc/Resources`
    - Korean: `Documentation/CubeOneStrokePuzzleKO.docc/Resources`
 2. Use a clear file name, for example `preview-01-scene-init.png`.
 3. Replace only that step's `source` value:

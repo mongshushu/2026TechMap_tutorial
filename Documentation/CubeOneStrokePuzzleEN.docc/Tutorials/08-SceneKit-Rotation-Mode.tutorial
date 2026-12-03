@@ -1,0 +1,203 @@
+@Tutorial(time: 17) {
+    @Intro(title: "08. Attach a SpriteKit face to a SceneKit cube") {
+        In this chapter, attach the puzzle screen drawn with SpriteKit as the material on one face of a SceneKit cube.
+
+        The goal is to see how `SceneKitPuzzleViewModel` creates a 3D scene, how SwiftUI displays that scene, and how `GameScene` becomes the material on the cube's surface.
+    }
+
+    @Section(title: "Create the SceneKit scene data") {
+        @ContentAndMedia {
+            `SceneKitPuzzleViewModel` creates an `SCNScene`, a 3D scene, and adds a camera node and a cube node to it.
+
+            Rather than changing the SwiftUI view directly, the code in this section first prepares the 3D scene data needed to show a gray cube. The cube first appears in Step 4, and you set its initial viewing angle in Step 5.
+
+            Because `ContentView` has not yet connected this scene to an `SCNView`, writing the code in this section leaves the app's screen displaying the previous SpriteKit view. Here, prepare the scene's `SCNScene`, camera, cube node, geometry, and material in order.
+
+            Both SpriteKit and SceneKit have nodes. An `SKNode` belongs to a 2D SpriteKit scene, while an `SCNNode` belongs to a 3D SceneKit scene. The camera and cube you create in this chapter are `SCNNode` objects.
+        }
+
+        @Steps {
+            @Step {
+                Create a new Swift file named `SceneKitPuzzleViewModel.swift`. In it, create a `SceneKitPuzzleViewModel` class that holds an `SCNScene`.
+
+                Note: First create the 3D scene object for SceneKit to draw. An `SCNScene` represents the 3D scene; here you prepare its outermost data object. `@MainActor` indicates that the state observed by SwiftUI and the scene used for display are handled on the main actor. This step does not change the screen. An `SCNScene` holds the 3D scene data, but a camera and a preview connection are needed to view it. The preview-only connection below displays the same `scene` in the Xcode canvas; you connect SceneKit to the actual app view in the next section.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-SceneKitViewModel-Scene.swift")
+            }
+
+            @Step {
+                Create a preview-only Swift file to inspect the current `scene` in the Xcode canvas. This file is not the connection to the final app view; it lets you inspect the scene data as you build it.
+
+                Note: `SceneView` displays the same `SCNScene` in a SwiftUI preview. As you edit `SceneKitPuzzleViewModel`, the preview displays the updated scene data, allowing you to see exactly when the cube is added.
+
+                @Code(name: "SceneKitPreview.swift", file: "08-SceneKitPreview.swift")
+            }
+
+            @Step {
+                Keep the `SceneKitPuzzleViewModel.swift` file from the previous step and add `cameraNode` below `scene`. Then, in `configureScene()` in the same file, configure a camera slightly offset from the front of the cube and point it toward the cube's center.
+
+                Note: The front and side faces of the cube appear differently depending on the camera position and viewing direction. Adjusting x and y in `SCNVector3(x:y:z:)` gives an off-center viewpoint, and `cameraNode.look(at:)` makes the camera face the cube's center. `z: 5.5` moves the camera away from the scene center along the z-axis. Because `cubeNode` has not yet been added to the scene, changing the camera position does not yet show a change in cube size. After adding the cube in the next step, check the result of this camera setup.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-SceneKitViewModel-Camera.swift", previousFile: "08-SceneKitViewModel-Scene.swift")
+            }
+
+            @Step {
+                In the `SceneKitPuzzleViewModel.swift` file you've been editing, add `cubeNode` below `cameraNode`. Use `makeCubeGeometry()` to create a gray `SCNBox` with one material, assign that geometry to `cubeNode`, and add it to the scene. The gray cube now appears in Preview for the first time.
+
+                Note: `SCNBox` is cube-shaped geometry, while `SCNMaterial` defines its surface material. Creating geometry alone does not make a cube appear in the scene; assign the shape to `cubeNode.geometry` and add it with `scene.rootNode.addChildNode(cubeNode)`. If you supply one material, every face appears the same gray. The cube may look small on screen, but its `SCNBox` dimensions have not changed. The camera distance and offset set in Step 3 show the same cube from farther away and at an angle.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-SceneKitViewModel-CubeGeometry.swift", previousFile: "08-SceneKitViewModel-Camera.swift") {
+                    @Image(source: preview-08-section1-gray-cube-simulator.png, alt: "Actual Simulator screen showing only a gray cube without a rotation toggle.")
+                }
+            }
+
+            @Step {
+                After the gray cube appears in Step 4, set its initial orientation. Adding small rotation values about the x and y axes to `cubeNode.eulerAngles` makes the edge between the front and side faces easier to see. This code sets the cube's initial viewing angle; it does not enable the user to rotate the cube by dragging.
+
+                Note: `cubeNode.eulerAngles` is a property that sets a node's rotation angles along the x, y, and z axes. Here, small values let part of the cube's side be visible. They change only the cube's initial orientation, not its geometry or materials.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-SceneKitViewModel-CubeRotation.swift", previousFile: "08-SceneKitViewModel-CubeGeometry.swift") {
+                    @Image(source: preview-08-section1-gray-cube-rotated-simulator.png, alt: "Actual Simulator screen showing the gray cube with only its initial rotation angles applied.")
+                }
+            }
+
+            @Step {
+                Keep the cube's initial orientation from Step 5 and prepare a separate material slot for each of its six faces. In the same `makeCubeGeometry()` method, change `box.materials` to an array with six entries.
+
+                Note: An `SCNBox` can use a different material on each face. Because you are assigning the same gray material six times, the screen does not change at this point. Prepare separate material slots so you can assign a different scene to a specific face in the next stage.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-SceneKitViewModel-CubeMaterials.swift", previousFile: "08-SceneKitViewModel-CubeRotation.swift")
+            }
+        }
+    }
+
+    @Section(title: "Display SCNView in SwiftUI") {
+        @ContentAndMedia {
+            An `SCNView` renders the SceneKit scene on screen. To use it in SwiftUI, wrap `SCNView` with `UIViewRepresentable`.
+
+            By the end of this section, `ContentView` displays `SceneKitCubeView` instead of the `SpriteView` from Chapter 1. A 3D area with a gray cube appears on screen.
+
+            Step 1 prepares a view to connect SwiftUI and SceneKit, so the screen does not change. When `ContentView` starts using this view in Step 2, the gray cube and the cube rotation toggle (`큐브 회전` in the screenshots) appear for the first time. Unlike the initial angle in Section 1, this toggle is an input mode that enables or disables rotation by dragging.
+        }
+
+        @Steps {
+            @Step {
+                Create a new Swift file named `SceneKitCubeView.swift`. In this file, build the SceneKit view for SwiftUI and enable or disable rotation according to `isRotationEnabled`. In `makeUIView(context:)`, create the `SCNView` and connect `viewModel.scene` to it. `updateUIView(_:context:)` runs when SwiftUI needs to update the rotation setting of the existing `SCNView`.
+
+                Note: `SCNView` is the view that renders the SceneKit scene on screen. Enabling `allowsCameraControl` lets users move the camera by dragging. When the SwiftUI toggle changes, `updateUIView(_:context:)` is called again to update this setting.
+
+                @Code(name: "SceneKitCubeView.swift", file: "08-SceneKitCubeView-Basic.swift")
+            }
+
+            @Step {
+                Replace the existing `gameScene` property and `SpriteView` structure in `ContentView.swift` with the code shown. Add a cube rotation toggle to `ContentView`, give it horizontal padding, and pass its value to `SceneKitCubeView`. When the toggle is off, you can use the cube surface in tap mode; when it is on, you can drag to look around the cube.
+
+                Note: `ContentView` creates and maintains the `SceneKitPuzzleViewModel` and `isRotationEnabled` state. `padding(.horizontal)` adds space on the left and right of the toggle only, without reducing the width of the SceneKit view. When `isRotationEnabled` changes, `SceneKitCubeView` updates whether rotation is enabled. Separating the interactions with a toggle prevents tap selection and drag rotation from conflicting.
+
+                @Code(name: "ContentView.swift", file: "08-ContentView-SceneKitBasic.swift", previousFile: "01-ContentView-SpriteViewBody.swift") {
+                    @Image(source: preview-08-gray-cube-xcode.png, alt: "Actual Xcode Simulator screen showing a gray 3D cube and the cube rotation toggle after connecting the SceneKit view to ContentView.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Use a SpriteKit scene as a material") {
+        @ContentAndMedia {
+            In SceneKit, an `SCNMaterial` defines the surface of the cube. Setting its contents to `GameScene` lets you use the board drawn with SpriteKit on the cube surface.
+
+            The 2×2 board from Chapter 6 is the tile map used for selection in the one-stroke puzzle. Attach this connected board as a material to the cube's square face so the same tile structure is visible on its surface.
+
+            Steps 1 and 2 prepare only the scene and properties needed to attach the board, so the screen continues to show a gray cube. The screen actually changes in Step 3, when you assign `faceScene` to the `SCNMaterial`. The SpriteKit board then appears on one face of the cube.
+        }
+
+        @Steps {
+            @Step {
+                In `GameScene.swift`, move the code for creating the 2×2 board into `setUpPuzzleScene()`. This method prepares the puzzle screen inside `GameScene`. You can call it from `didMove(to:)` as well as directly before using the scene as a SceneKit cube material.
+
+                Note: Setup code inside `didMove(to:)` runs naturally when the scene is displayed in `SpriteView`, but the same timing cannot be assumed when `GameScene` is used as a cube material. Separate the setup code into a method that can be called directly. `hasSetUpPuzzleScene` is a flag that prevents the same nodes from being added twice.
+
+                @Code(name: "GameScene.swift", file: "08-GameScene-SetUpPuzzleScene.swift", previousFile: "07-GameScene-SelectBool.swift")
+            }
+
+            @Step {
+                Continue editing the existing `SceneKitPuzzleViewModel.swift`. Add the `faceScene` property below `cubeNode`, leaving the rest of the scene, camera, and cube code unchanged. This `faceScene` is the SpriteKit scene to attach to one face of the cube.
+
+                Note: Prepare `GameScene` as the SpriteKit scene used on the cube's surface. `faceScene` is a `GameScene` containing the 2D puzzle screen data, and `faceScene.setUpPuzzleScene()` creates the 2×2 board's tile nodes in advance. Fix the size of `faceScene` at `700 × 700` to fit the cube's square face.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-SceneKitViewModel-FaceScene.swift", previousFile: "08-SceneKitViewModel-CubeMaterials.swift")
+            }
+
+            @Step {
+                In `makeCubeGeometry()` in the same file, change the material configuration. Put `faceScene` into the material slot corresponding to the face first visible from this tutorial's default camera position, and keep the other faces gray.
+
+                Note: Only the initially visible cube face changes to the SpriteKit screen. `SCNMaterial` defines a 3D geometry's surface, and assigning `GameScene` to `diffuse.contents` makes the SpriteKit scene appear on the cube surface.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-CubeWithSpriteKitMaterial.swift", previousFile: "08-SceneKitViewModel-FaceScene.swift") {
+                    @Image(source: preview-08-board-xcode.png, alt: "Actual Xcode Simulator screen showing the SpriteKit 2×2 board attached to one face of the 3D cube for the first time.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Prepare taps on the cube surface") {
+        @ContentAndMedia {
+            When you tap the cube, you initially know only the 2D location on the iPhone screen. To use the tap in SceneKit, check whether a 3D cube surface lies under that screen position.
+
+            In this section, pass a tap from `SCNView` to `SceneKitPuzzleViewModel`, use `hitTest` to obtain information about the cube's material face, and display that information through `debugText`.
+
+            Steps 1 through 3 add only the internal tap-handling flow, so the initial app screen remains unchanged. After connecting `debugText` to the SwiftUI view in Step 4, tapping the cube displays a diagnostic message.
+        }
+
+        @Steps {
+            @Step {
+                First prepare a place to store and handle tap results in `SceneKitPuzzleViewModel.swift`. Add `debugText` and `handleTap(at:in:)`.
+
+                Note: `handleTap(at:in:)` receives the tap location from `SCNView`. `debugText` stores the message that displays the result in SwiftUI. `@Published` signals changes to this value so that SwiftUI can update the displayed text.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-SceneKitViewModel-TapPlaceholder.swift", previousFile: "08-CubeWithSpriteKitMaterial.swift")
+            }
+
+            @Step {
+                Inside `handleTap(at:in:)`, use the screen coordinates in the SceneKit scene. Call `sceneView.hitTest(...)` to find a 3D object beneath the tap location. If there is no result, or if the object is not `cubeNode`, update the diagnostic message and stop. Otherwise, store the cube's `geometryIndex` in `debugText`.
+
+                Note: `hitTest` finds which 3D object lies beneath the 2D screen location touched by the user. `guard let hitResult = hitResults.first` stops when there is no result, and `hitResult.node !== cubeNode` checks whether the detected object is our cube. Both checks must pass before you read the cube's material face number from `geometryIndex`.
+
+                @Code(name: "SceneKitPuzzleViewModel.swift", file: "08-SceneKitViewModel-HitTest.swift", previousFile: "08-SceneKitViewModel-TapPlaceholder.swift")
+            }
+
+            @Step {
+                In `SceneKitCubeView.swift`, enable `SCNView` to receive taps. Create a `UITapGestureRecognizer` in `makeUIView(context:)` and enable it only when the rotation toggle is off. Adding the recognizer to `sceneView` causes `Coordinator.handleTap(_:)` to be called on a tap. Read the tap location there and pass it to the view model's `handleTap(at:in:)`. In `updateUIView(_:context:)`, also enable or disable the tap recognizer according to the toggle state.
+
+                Note: A `UITapGestureRecognizer` detects taps on a UIKit view. When the rotation toggle is on, `sceneView.allowsCameraControl` is enabled for dragging, and `tapRecognizer.isEnabled` is disabled. With the toggle off, drag rotation is disabled and tap recognition is enabled, so both interactions are not processed at the same time. `Coordinator` forwards tap events to the view model.
+
+                @Code(name: "SceneKitCubeView.swift", file: "08-SceneKitCubeView-Tap.swift", previousFile: "08-SceneKitCubeView-Basic.swift")
+            }
+
+            @Step {
+                In `ContentView.swift`, add `Text(viewModel.debugText)` below `SceneKitCubeView`. Now when the view model's `debugText` changes, the diagnostic message below the SwiftUI view changes as well.
+
+                Note: `debugText` is declared with `@Published`. When `handleTap(at:in:)` changes its value, `ContentView` observes the change and displays the new message in `Text(viewModel.debugText)`.
+
+                @Code(name: "ContentView.swift", file: "08-ContentView-DebugText.swift", previousFile: "08-ContentView-SceneKitBasic.swift") {
+                    @Image(source: preview-08-tap-debug-xcode.png, alt: "Actual Xcode Simulator showing the 2×2 board, a selected tile, and a surface-coordinate diagnostic message after tapping the front face of the cube.")
+                }
+            }
+        }
+    }
+
+    @Section(title: "Check the result") {
+        @ContentAndMedia {
+            Run the app. A SceneKit cube should be visible inside the SwiftUI view, with a SpriteKit puzzle screen attached to one face.
+        }
+
+        @Steps {
+            @Step {
+                Run the app and check that the SpriteKit puzzle screen is attached to one face of the cube. The cube should show both its front and side faces, and its surface should display a title-free square 2×2 board with adjacent tiles fitted to the face. Turn on the cube rotation toggle (`큐브 회전`) to drag the cube and inspect other faces. Turn it off to tap the surface and see the material index in the diagnostic message below.
+
+                Note: The final flow in this chapter is `GameScene -> SCNMaterial -> SCNBox -> SCNView -> ContentView`. `GameScene` draws the 2D board, `SCNMaterial` uses that board as the cube surface, and `SCNView` displays the 3D scene inside SwiftUI.
+
+                @Image(source: preview-08-final-xcode.png, alt: "Final screen in the actual Xcode Simulator after completing Chapter 8 and enabling rotation mode, showing the 2×2 SpriteKit board and rotation toggle.")
+            }
+        }
+    }
+}
