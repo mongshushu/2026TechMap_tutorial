@@ -28,15 +28,9 @@
             @Step {
                 In the file addition options dialog, select `Copy files to destination` under `Action`. This copies the downloaded file into the project folder.
 
-                Under `Targets`, check that the item matching the app name you chose in Chapter 1 is selected, then click `Finish`. A Swift file must belong to the app target to be built with the app.
+                Under `Targets`, check that the item matching the app name you chose in Chapter 1 is selected, then click `Finish`. A Swift file must belong to the app target to be built with the app. In the Project Navigator, confirm that `GameStore.swift` has been added to the same folder as `GameScene.swift`.
 
                 @Image(source: 05-add-file-options.png, alt: "Xcode's file addition options with Copy files to destination and the CubeOneStrokePlayable target selected.")
-            }
-
-            @Step {
-                In the Project Navigator on the left, confirm that `GameStore.swift` is in the same app source folder as `GameScene.swift`.
-
-                Note: If you selected the app target in the previous step, no further configuration is needed. If the file addition dialog was skipped or you didn't select the app target, select the file and press `Option + Command + 1` to open the File Inspector and check `Target Membership`.
             }
 
             @Step {
